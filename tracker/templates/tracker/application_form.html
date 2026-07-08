@@ -1,0 +1,40 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}{% if is_new %}New Application{% else %}Edit Application{% endif %} &middot; Job Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{% if is_new %}New Application{% else %}Edit Application{% endif %}</h1>
+  {% if not is_new %}
+    <a href="{% url 'application_detail' application.pk %}" class="btn btn-ghost btn-sm">&larr; Back to detail</a>
+  {% else %}
+    <a href="{% url 'dashboard' %}" class="btn btn-ghost btn-sm">&larr; Back to list</a>
+  {% endif %}
+</div>
+
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="form-errors">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="form-grid">
+    {% for field in form %}
+      <div class="form-field {% if field.field.widget.input_type == 'checkbox' %}form-field-checkbox{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="field-error">{{ field.errors }}</div>{% endif %}
+        {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{% if is_new %}Add Application{% else %}Save Changes{% endif %}</button>
+  </div>
+</form>
+
+{% if not form.fields.company.queryset.exists %}
+  <p class="hint">You don't have any companies yet. <a href="{% url 'company_create' %}">Add a company first</a>.</p>
+{% endif %}
+{% endblock %}

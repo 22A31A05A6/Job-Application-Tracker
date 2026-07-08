@@ -1,0 +1,26 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}{% if is_new %}New Company{% else %}Edit Company{% endif %} &middot; Job Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{% if is_new %}New Company{% else %}Edit Company{% endif %}</h1>
+  <a href="{% url 'company_list' %}" class="btn btn-ghost btn-sm">&larr; Back to companies</a>
+</div>
+
+<form method="post" class="form-card">
+  {% csrf_token %}
+  <div class="form-grid">
+    {% for field in form %}
+      <div class="form-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="field-error">{{ field.errors }}</div>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">{% if is_new %}Add Company{% else %}Save Changes{% endif %}</button>
+  </div>
+</form>
+{% endblock %}

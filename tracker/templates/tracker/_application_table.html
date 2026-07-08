@@ -1,0 +1,50 @@
+{% load tracker_extras %}
+{% if applications %}
+<div class="table-wrap">
+  <table class="app-table">
+    <thead>
+      <tr>
+        <th>Role</th>
+        <th>Company</th>
+        <th>Status</th>
+        <th>Location</th>
+        <th>Applied</th>
+        <th>Deadline</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for app in applications %}
+      <tr>
+        <td>
+          <a class="row-link" href="{% url 'application_detail' app.pk %}">{{ app.role_title }}</a>
+        </td>
+        <td>{{ app.company.name }}</td>
+        <td>
+          <select class="status-select" data-app-id="{{ app.pk }}" style="--status-color: {{ app.status_color }}">
+            {% for code, label in status_choices %}
+              <option value="{{ code }}" {% if app.status == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td>{{ app.location|default:"—" }}{% if app.remote %} <span class="tag-remote">remote</span>{% endif %}</td>
+        <td>{{ app.application_date|date:"M j, Y"|default:"—" }}</td>
+        <td>{{ app.deadline|date:"M j, Y"|default:"—" }}</td>
+        <td class="row-actions">
+          <a href="{% url 'application_edit' app.pk %}" title="Edit">✎</a>
+          <form method="post" action="{% url 'application_delete' app.pk %}" onsubmit="return confirm('Delete this application?');" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="link-btn" title="Delete">✕</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>No applications match your filters yet.</p>
+  <a href="{% url 'application_create' %}" class="btn btn-primary">Add your first application</a>
+</div>
+{% endif %}

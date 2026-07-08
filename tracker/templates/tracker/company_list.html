@@ -1,0 +1,54 @@
+{% extends 'tracker/base.html' %}
+
+{% block title %}Companies &middot; Job Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Companies</h1>
+  <a href="{% url 'company_create' %}" class="btn btn-primary btn-sm">+ Add Company</a>
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="text" name="q" placeholder="Search companies..." value="{{ query }}">
+  <button type="submit" class="btn btn-secondary">Search</button>
+  <a href="{% url 'company_list' %}" class="btn btn-ghost">Reset</a>
+</form>
+
+{% if companies %}
+<div class="table-wrap">
+  <table class="app-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Location</th>
+        <th>Website</th>
+        <th>Applications</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for company in companies %}
+      <tr>
+        <td>{{ company.name }}</td>
+        <td>{{ company.location|default:"—" }}</td>
+        <td>{% if company.website %}<a href="{{ company.website }}" target="_blank" rel="noopener">{{ company.website }}</a>{% else %}—{% endif %}</td>
+        <td>{{ company.app_count }}</td>
+        <td class="row-actions">
+          <a href="{% url 'company_edit' company.pk %}" title="Edit">✎</a>
+          <form method="post" action="{% url 'company_delete' company.pk %}" onsubmit="return confirm('Delete this company and all its applications?');" style="display:inline">
+            {% csrf_token %}
+            <button type="submit" class="link-btn" title="Delete">✕</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>No companies yet.</p>
+  <a href="{% url 'company_create' %}" class="btn btn-primary">Add your first company</a>
+</div>
+{% endif %}
+{% endblock %}

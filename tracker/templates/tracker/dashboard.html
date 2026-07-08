@@ -1,0 +1,62 @@
+{% extends 'tracker/base.html' %}
+{% load tracker_extras %}
+
+{% block title %}Dashboard &middot; Job Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Applications</h1>
+  <p class="subtitle">{{ total_count }} total application{{ total_count|pluralize }} tracked</p>
+</div>
+
+<div class="stats-grid">
+  {% for code, label in status_choices %}
+    <div class="stat-card">
+      <span class="stat-label">{{ label }}</span>
+      <span class="stat-number">{{ status_counts|get_item:code|default:0 }}</span>
+    </div>
+  {% endfor %}
+</div>
+
+<form class="filter-bar" method="get" id="filter-form">
+  <input
+    type="text"
+    name="q"
+    id="search-input"
+    placeholder="Search role, company, location, notes..."
+    value="{{ query }}"
+    autocomplete="off"
+  >
+  <select name="status" id="status-filter">
+    <option value="">All statuses</option>
+    {% for code, label in status_choices %}
+      <option value="{{ code }}" {% if status == code %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <select name="remote" id="remote-filter">
+    <option value="">Remote &amp; On-site</option>
+    <option value="yes" {% if remote == 'yes' %}selected{% endif %}>Remote only</option>
+    <option value="no" {% if remote == 'no' %}selected{% endif %}>On-site only</option>
+  </select>
+  <select name="sort" id="sort-filter">
+    <option value="-updated_at" {% if sort == '-updated_at' %}selected{% endif %}>Recently updated</option>
+    <option value="deadline" {% if sort == 'deadline' %}selected{% endif %}>Deadline (soonest)</option>
+    <option value="-deadline" {% if sort == '-deadline' %}selected{% endif %}>Deadline (latest)</option>
+    <option value="role_title" {% if sort == 'role_title' %}selected{% endif %}>Role (A-Z)</option>
+    <option value="company__name" {% if sort == 'company__name' %}selected{% endif %}>Company (A-Z)</option>
+  </select>
+  <button type="submit" class="btn btn-secondary">Filter</button>
+  <a href="{% url 'dashboard' %}" class="btn btn-ghost">Reset</a>
+</form>
+
+<div id="table-container">
+  {% include 'tracker/_application_table.html' %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.TRACKER_DASHBOARD_URL = "{% url 'dashboard' %}";
+  window.TRACKER_QUICK_STATUS_URL_TEMPLATE = "/applications/0/quick-status/";
+</script>
+{% endblock %}
